@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 假数据：模拟一台还在用 APR 连接器的 Tomcat 9.0 -->
+<Server port="8005" shutdown="SHUTDOWN">
+  <Listener className="org.apache.catalina.startup.VersionLoggerListener" />
+  <Listener className="org.apache.catalina.core.AprLifecycleListener" SSLEngine="on" />
+  <Listener className="org.apache.catalina.core.JreMemoryLeakPreventionListener" />
+  <Service name="Catalina">
+    <Connector port="8080" protocol="HTTP/1.1" connectionTimeout="20000" redirectPort="8443" />
+    <Connector port="8443" protocol="org.apache.coyote.http11.Http11AprProtocol"
+               maxThreads="150" SSLEnabled="true" scheme="https" secure="true"
+               SSLCertificateFile="conf/ssl/example.crt"
+               SSLCertificateKeyFile="conf/ssl/example.key"
+               SSLCertificateChainFile="conf/ssl/chain.pem"
+               SSLProtocol="TLSv1.2+TLSv1.3" />
+    <Connector port="8009" protocol="org.apache.coyote.ajp.AjpAprProtocol"
+               address="127.0.0.1" secretRequired="true" secret="change-me" redirectPort="8443" />
+    <!-- 注释里的连接器不算：
+    <Connector port="9443" protocol="org.apache.coyote.http11.Http11AprProtocol" />
+    -->
+    <Engine name="Catalina" defaultHost="localhost">
+      <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="true" />
+    </Engine>
+  </Service>
+</Server>
