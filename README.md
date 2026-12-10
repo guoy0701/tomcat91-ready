@@ -4,6 +4,14 @@
 
 > English: **tomcat91-ready** is a read-only, stdlib-only Python 3 scanner that tells you whether a Tomcat 9.0 deployment can move to Tomcat 9.1 as a plain point-release upgrade. Per the official notice, 9.1 differs from 9.0 only in dropping the APR/native HTTP/HTTPS/AJP connectors and Tomcat Native 1.3.x support. The tool inspects Tomcat install dirs (`lib/catalina.jar`), `conf/server.xml` connectors and listeners, `tomcat-embed-core` inside WARs / Spring Boot fat JARs, and `tcnative` libraries, then writes `report.md`, `report.csv` and optional JSON with before/after `server.xml` snippets (APR → `Http11NioProtocol` / `AjpNioProtocol`). Exit code 1 means something must change first.
 
+## 遇到这些报错，多半就是这件事
+
+| 你看到的 | 原因 | 先跑 |
+|---|---|---|
+| 换了新 Tomcat 后启动日志里有 `java.lang.ClassNotFoundException: org.apache.coyote.http11.Http11AprProtocol`（或 `AjpAprProtocol`），连接器起不来 | server.xml 还在用 APR 连接器；9.1 和 10.1+ 都去掉了 APR 连接器 | `python tomcat91_ready.py 安装目录`，报告给出改成 NIO 的 server.xml 片段 |
+| 直接跳到 Tomcat 10.1，应用部署后报 `java.lang.ClassNotFoundException: javax.servlet.http.HttpServlet` 或 `java.lang.NoClassDefFoundError: javax/servlet/Filter` | 10.x 起 Servlet API 包名从 `javax.*` 换成 `jakarta.*`；只是为了躲开 9.0 停支持的话，换 9.1 不用迁包名 | 结论“可直接升 9.1”的部署优先走 9.1 |
+| 安全扫描、等保测评提示“Apache Tomcat 9.0 即将/已经停止支持” | 9.0.x 支持到 2027-03-31，2027-06-30 后撤下载 | 同上，先看哪些部署能直接升 |
+
 ## 官方依据
 
 - 原文：<https://tomcat.apache.org/tomcat-9.0.x-eos.html>（2026-12-05 核对）
